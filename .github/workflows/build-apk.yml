@@ -1,0 +1,49 @@
+
+name: Build SkyResetOTG APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "SkyResetOTG.zip"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q SkyResetOTG.zip
+          test -d SkyResetOTG
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: SkyResetOTG
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyResetOTG-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
