@@ -1,11 +1,10 @@
-
-name: Build SkyResetOTG APK
+name: Build SkyResetOTG V3 APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "SkyResetOTG V2.zip"
+      - "SkyResetOTG-V3-source.zip"
       - ".github/workflows/build-apk.yml"
 
 permissions:
@@ -22,7 +21,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -q 'SkyResetOTG V2.zip'
+          unzip -q 'SkyResetOTG-V3-source.zip'
           test -d SkyResetOTG
 
       - name: Set up Java
@@ -43,7 +42,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SkyResetOTG-APK
+          name: SkyResetOTG-V3-APK
           path: SkyResetOTG/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
