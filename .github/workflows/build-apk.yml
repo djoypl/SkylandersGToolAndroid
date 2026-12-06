@@ -22,7 +22,10 @@ jobs:
       - name: Extract project
         run: |
           unzip -q 'SkyResetOTG-V3-source.zip'
-          test -d SkyResetOTG
+          PROJECT_DIR="$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found Android project at: $PROJECT_DIR"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -36,12 +39,12 @@ jobs:
           gradle-version: "8.9"
 
       - name: Build APK
-        working-directory: SkyResetOTG
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SkyResetOTG-V3-APK
-          path: SkyResetOTG/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
